@@ -1,0 +1,29 @@
+name: Build Inno Setup Installer
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Download Inno Setup
+      run: |
+        curl -L -o is.exe "https://jrsoftware.org/download.php/is.exe"
+        ./is.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+    
+    - name: Compile with Inno Setup
+      run: |
+        & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "ScreenONVIF.iss"
+    
+    - name: Upload Installer
+      uses: actions/upload-artifact@v4
+      with:
+        name: ScreenONVIF-Setup
+        path: ScreenONVIF_Setup.exe
